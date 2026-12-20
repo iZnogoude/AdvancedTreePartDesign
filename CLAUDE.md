@@ -22,6 +22,7 @@ Addon FreeCAD (Python pur) qui remplace l'expérience Part Design par un atelier
 
 ## Pièges connus de l'API FreeCAD (acquis de projets précédents)
 
+- **Ne jamais calculer dynamiquement l'icône (ou toute autre valeur) au niveau du module dans `InitGui.py`.** L'Addon Manager semble scanner/exécuter `InitGui.py` dans un contexte où `App`/`FreeCAD` n'est pas encore pleinement initialisé (log observé : `Found addon not in main AM catalog: ...`), ce qui peut faire échouer silencieusement un appel comme `App.getUserAppDataDir()` et provoquer un `NameError` sur la variable jamais assignée. Solution : soit un chemin d'icône statique (chaîne fixe), soit calculer l'icône à l'intérieur de `Initialize()` (exécutée après coup, dans un contexte pleinement initialisé) plutôt qu'au niveau du module.
 - Contraintes Sketcher : la propriété est `.Type`, PAS `.ConstraintType`.
 - Joints Assembly : objets `App::FeaturePython` avec propriété string `JointType` (pas de TypeId distinct). Conteneur : `Assembly::JointGroup`.
 - Flatpak : sandbox filesystem — si un processus externe est invoqué, wrapper dans `~/.local/bin/` + `flatpak override --filesystem=home`. Attention à la pollution `PYTHONHOME`.
